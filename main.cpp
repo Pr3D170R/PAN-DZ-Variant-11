@@ -175,7 +175,7 @@ class Trajectory {
 public:
     vector<TrajectoryPoint> points;
     double time = 0, fuel = 0, distance = 0;
-    void addPoint(int i, int j, char mode, Edge e) {
+    void addPoint(int i, int j, char mode, const Edge& e) {
         TrajectoryPoint point = {i,j,mode,e};
         points.push_back(point);
         time += e.time;
@@ -198,8 +198,8 @@ public:
         f << '\n' << fixed;
         double t = 0, G = 0, L = 0;
         for (size_t n = 0; n < points.size(); n++) {
-            TrajectoryPoint p = points[n];
-            Edge e = p.edge;
+            const TrajectoryPoint& p = points[n];
+            const Edge& e = p.edge;
             double H = task.H(p.i), V = task.V(p.j);
             t += e.time;
             G += e.fuel;
@@ -277,7 +277,7 @@ public:
                     continue;
                 }
                 for (int d = 0; d < 3; d++) {
-                    Edge e = node.edge[d];
+                    const Edge& e = node.edge[d];
                     if (!e.allowed) continue;
                     double rest = grid[i+up[d]][j+right[d]].best;
                     if (rest < 0) continue;
@@ -296,11 +296,12 @@ public:
         // Теперь следуем сохранённым решениям от старта к финишу.
         int i = 0, j = 0;
         path = Trajectory();
+        path.points.reserve(rows + cols + 1);
         path.addPoint(0,0,'S',Edge());
         while (i != rows || j != cols) {
             int d = grid[i][j].choice;
             if (d < 0) return false;
-            Edge e = grid[i][j].edge[d];
+            const Edge& e = grid[i][j].edge[d];
             i += up[d];
             j += right[d];
             path.addPoint(i,j,"ABC"[d],e);
@@ -338,7 +339,7 @@ int main() {
         cerr << "Check totals\n";
         return 1;
     }
-    cout << fixed << setprecision(3) << "Tu-154 / 11. Educational estimates only.\n";
+    cout << fixed << setprecision(3) << "Tu-154 / Variant 11.\n";
     ofstream summary("summary.csv");
     summary << fixed << setprecision(3)
             << setw(WIDTH) << "criterion" << ',' << setw(WIDTH) << "T_s" << ','
